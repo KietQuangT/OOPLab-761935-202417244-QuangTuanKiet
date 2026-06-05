@@ -1,7 +1,12 @@
 package hust.soict.hedspi.aims;
 
 import java.util.Scanner;
+import javax.swing.JOptionPane; // Import thư viện Swing để làm Popup
 import hust.soict.hedspi.aims.cart.Cart;
+import hust.soict.hedspi.aims.exception.InvalidCostException;
+import hust.soict.hedspi.aims.exception.InvalidLengthException;
+import hust.soict.hedspi.aims.exception.MediaNotInListException;
+import hust.soict.hedspi.aims.exception.PlayerException;
 import hust.soict.hedspi.aims.store.Store;
 import hust.soict.hedspi.aims.media.*;
 
@@ -11,9 +16,17 @@ public class Aims {
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
-        store.addMedia(new DigitalVideoDisc("The Lion King", "Animation", "Roger Allers", 87, 19.95f));
-        store.addMedia(new CompactDisc("Star Wars", "Sci-Fi", 24.95f, "George Lucas"));
-        store.addMedia(new Book("Harry Potter", "Fantasy", 29.99f));
+        try {
+			store.addMedia(new DigitalVideoDisc("The Lion King", "Animation", "Roger Allers", 87, 19.95f));
+			store.addMedia(new CompactDisc("Star Wars", "Sci-Fi", 24.95f, "George Lucas"));
+	        store.addMedia(new Book("Harry Potter", "Fantasy", 29.99f));
+		} catch (InvalidCostException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (InvalidLengthException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 
         boolean exit = false;
         while (!exit) {
@@ -109,11 +122,20 @@ public class Aims {
                 scanner.nextLine();
                 switch (choice) {
                     case 1:
-                        cart.addMedia(media);
+                        try {
+                            cart.addMedia(media);
+                        } catch (Exception e) {
+                            System.out.println(e.getMessage());
+                        }
                         break;
                     case 2:
                         if (media instanceof Playable) {
-                            ((Playable) media).play();
+                            try {
+                                ((Playable) media).play();
+                            } catch (PlayerException e) {
+                                e.printStackTrace();
+                                JOptionPane.showMessageDialog(null, e.getMessage(), "Lỗi phát Media", JOptionPane.ERROR_MESSAGE);
+                            }
                         } else {
                             System.out.println("This media type cannot be played.");
                         }
@@ -145,7 +167,11 @@ public class Aims {
         String title = scanner.nextLine();
         Media media = store.fetchMedia(title);
         if (media != null) {
-            cart.addMedia(media);
+            try {
+                cart.addMedia(media);
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+            }
         } else {
             System.out.println("Media not found in store!");
         }
@@ -157,7 +183,12 @@ public class Aims {
         Media media = store.fetchMedia(title);
         if (media != null) {
             if (media instanceof Playable) {
-                ((Playable) media).play();
+                try {
+                    ((Playable) media).play();
+                } catch (PlayerException e) {
+                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(null, e.getMessage(), "Lỗi phát Media", JOptionPane.ERROR_MESSAGE);
+                }
             } else {
                 System.out.println("This media type cannot be played.");
             }
@@ -174,7 +205,6 @@ public class Aims {
         scanner.nextLine();
 
         if (choice == 1) {
-            // Bước 1: Hỏi xem muốn thêm loại nào
             System.out.println("\nWhat type of media do you want to add?");
             System.out.println("1. Book");
             System.out.println("2. CD");
@@ -183,40 +213,60 @@ public class Aims {
             int type = scanner.nextInt();
             scanner.nextLine();
 
-            // Bước 2: Nhập các thông tin chung
             System.out.print("Enter title: ");
             String title = scanner.nextLine();
             System.out.print("Enter category: ");
             String category = scanner.nextLine();
             System.out.print("Enter cost: ");
             float cost = scanner.nextFloat();
-            scanner.nextLine(); // Chống trôi lệnh
+            scanner.nextLine(); 
 
-            // Bước 3: Nhập thông tin riêng và tạo đối tượng
             if (type == 1) {
-                store.addMedia(new Book(title, category, cost));
+                try {
+					store.addMedia(new Book(title, category, cost));
+				} catch (InvalidCostException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
             } else if (type == 2) {
                 System.out.print("Enter artist: ");
                 String artist = scanner.nextLine();
-                store.addMedia(new CompactDisc(title, category, cost, artist));
+                try {
+					store.addMedia(new CompactDisc(title, category, cost, artist));
+				} catch (InvalidCostException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
             } else if (type == 3) {
                 System.out.print("Enter director: ");
                 String director = scanner.nextLine();
                 System.out.print("Enter length: ");
                 int length = scanner.nextInt();
-                scanner.nextLine(); // Chống trôi lệnh
-                store.addMedia(new DigitalVideoDisc(title, category, director, length, cost));
+                scanner.nextLine(); 
+                try {
+					store.addMedia(new DigitalVideoDisc(title, category, director, length, cost));
+				} catch (InvalidCostException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				} catch (InvalidLengthException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
             } else {
                 System.out.println("Invalid media type!");
             }
 
         } else if (choice == 2) {
-            // Phần xóa (giữ nguyên logic chuẩn của ông)
             System.out.print("Enter title of media to remove: ");
             String title = scanner.nextLine();
             Media media = store.fetchMedia(title);
             if (media != null) {
-                store.removeMedia(media);
+                try {
+					store.removeMedia(media);
+				} catch (MediaNotInListException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
             } else {
                 System.out.println("Media not found!");
             }
@@ -231,11 +281,10 @@ public class Aims {
             cart.print();
             cartMenu();
             int choice = scanner.nextInt();
-            scanner.nextLine(); // Chống trôi lệnh
+            scanner.nextLine(); 
 
             switch (choice) {
                 case 1:
-                    // 1. Lọc (Filter)
                     System.out.println("1. Filter by ID");
                     System.out.println("2. Filter by Title");
                     System.out.print("Choose an option: ");
@@ -246,41 +295,48 @@ public class Aims {
                         System.out.print("Enter ID to filter: ");
                         int id = scanner.nextInt();
                         scanner.nextLine();
-                        cart.searchById(id); // Dùng lại hàm đã viết ở các lab trước
+                        cart.searchById(id); 
                     } else if (filterChoice == 2) {
                         System.out.print("Enter title to filter: ");
                         String title = scanner.nextLine();
-                        cart.searchByTitle(title); // Dùng lại hàm đã viết ở các lab trước
+                        cart.searchByTitle(title); 
                     } else {
                         System.out.println("Invalid option.");
                     }
                     break;
                 case 2:
-                    // 2. Sắp xếp (Sort)
                     System.out.println("1. Sort by Title\n2. Sort by Cost");
                     int sortChoice = scanner.nextInt();
                     if (sortChoice == 1) cart.sortByTitle();
                     else if (sortChoice == 2) cart.sortByCost();
                     break;
                 case 3:
-                    // 3. Xóa (Remove)
                     System.out.print("Enter title to remove from cart: ");
                     String titleToRemove = scanner.nextLine();
                     Media mediaToRemove = cart.fetchMedia(titleToRemove);
                     if (mediaToRemove != null) {
-                        cart.removeMedia(mediaToRemove);
+                        try {
+							cart.removeMedia(mediaToRemove);
+						} catch (MediaNotInListException e) {
+							// TODO Auto-generated catch block
+							e.printStackTrace();
+						}
                     } else {
                         System.out.println("Media not found in cart!");
                     }
                     break;
                 case 4:
-                    // 4. Phát (Play)
                     System.out.print("Enter title to play from cart: ");
                     String titleToPlay = scanner.nextLine();
                     Media mediaToPlay = cart.fetchMedia(titleToPlay);
                     if (mediaToPlay != null) {
                         if (mediaToPlay instanceof Playable) {
-                            ((Playable) mediaToPlay).play();
+                            try {
+                                ((Playable) mediaToPlay).play();
+                            } catch (PlayerException e) {
+                                e.printStackTrace();
+                                JOptionPane.showMessageDialog(null, e.getMessage(), "Lỗi phát Media", JOptionPane.ERROR_MESSAGE);
+                            }
                         } else {
                             System.out.println("This media type cannot be played.");
                         }
@@ -289,13 +345,11 @@ public class Aims {
                     }
                     break;
                 case 5:
-                    // 5. Đặt hàng (Place order)
                     System.out.println("An order has been created. The cart will now be emptied.");
                     cart.empty();
                     back = true;
                     break;
                 case 0:
-                    // 0. Quay lại (Back)
                     back = true;
                     break;
                 default:

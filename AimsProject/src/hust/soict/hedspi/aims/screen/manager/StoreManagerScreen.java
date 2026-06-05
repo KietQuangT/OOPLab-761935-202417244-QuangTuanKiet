@@ -7,6 +7,8 @@ import java.util.ArrayList;
 
 import javax.swing.*;
 
+import hust.soict.hedspi.aims.exception.InvalidCostException;
+import hust.soict.hedspi.aims.exception.InvalidLengthException;
 import hust.soict.hedspi.aims.media.DigitalVideoDisc;
 import hust.soict.hedspi.aims.media.Media;
 import hust.soict.hedspi.aims.store.Store;
@@ -118,9 +120,33 @@ public class StoreManagerScreen extends JFrame {
 
     public static void main(String[] args) {
         Store store = new Store();
-        store.addMedia(new DigitalVideoDisc("The Lion King", "Animation", "Roger Allers", 87, 19.95f));
-        store.addMedia(new DigitalVideoDisc("Star Wars", "Science Fiction", "George Lucas", 87, 24.95f));
-        store.addMedia(new DigitalVideoDisc("Aladdin", "Animation", "John Musker", 90, 18.99f));
+        try {
+			store.addMedia(new DigitalVideoDisc("The Lion King", "Animation", "Roger Allers", 87, 19.95f));
+		} catch (InvalidCostException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (InvalidLengthException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+        try {
+			store.addMedia(new DigitalVideoDisc("Star Wars", "Science Fiction", "George Lucas", 87, 24.95f));
+		} catch (InvalidCostException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (InvalidLengthException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+        try {
+			store.addMedia(new DigitalVideoDisc("Aladdin", "Animation", "John Musker", 90, 18.99f));
+		} catch (InvalidCostException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (InvalidLengthException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 
         new StoreManagerScreen(store);
     }

@@ -2,73 +2,91 @@ package hust.soict.hedspi.aims.media;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import hust.soict.hedspi.aims.exception.InvalidCostException;
+import hust.soict.hedspi.aims.exception.InvalidLengthException;
+import hust.soict.hedspi.aims.exception.PlayerException;
+
 public class CompactDisc extends Disc implements Playable {
-	private String artist;
-	private List<Track> tracks = new ArrayList<Track>();
-	
-	public String getArtist() {
-		return artist;
-	}
-	public CompactDisc(String title,String artist){
-		super(title);
-		this.artist=artist;
-	}
-	public CompactDisc(String title,String category,float cost) {
-		super(title,category,cost);
-	}
-	public CompactDisc(String title, String category, float cost,String artist) {
-		super(title,category,cost);
-		this.artist=artist;
-	}
-	public CompactDisc(String title, String category, String director, float cost,String artist) {
-		super(title,category,director,cost);
-		this.artist=artist;
-	}
-	public CompactDisc(String title, String category,String director,int length,float cost,String artist) {
-		// TODO Auto-generated constructor stub
-		super(title,category,director,length,cost);
-		this.artist=artist;
-	}
-	// Thêm bài hát
+    private String artist;
+    private List<Track> tracks = new ArrayList<>();
+
+    public String getArtist() { return artist; }
+
+    public CompactDisc(String title, String artist) {
+        super(title);
+        this.artist = artist;
+    }
+
+    public CompactDisc(String title, String category, float cost)
+            throws InvalidCostException {
+        super(title, category, cost);
+    }
+
+    public CompactDisc(String title, String category, float cost, String artist)
+            throws InvalidCostException {
+        super(title, category, cost);
+        this.artist = artist;
+    }
+
+    public CompactDisc(String title, String category,
+                       String director, float cost, String artist)
+            throws InvalidCostException {
+        super(title, category, director, cost);
+        this.artist = artist;
+    }
+
+    public CompactDisc(String title, String category, String director,
+                       int length, float cost, String artist)
+            throws InvalidCostException, InvalidLengthException {
+        super(title, category, director, length, cost);
+        this.artist = artist;
+    }
+
+    /** Returns total length from tracks (overrides Disc.getLength()). */
+    @Override
+    public int getLength() {
+        int total = 0;
+        for (Track t : tracks) total += t.getLength();
+        return total;
+    }
+
     public void addTrack(Track track) {
         if (!tracks.contains(track)) {
             tracks.add(track);
-            System.out.println("Đã thêm track: " + track.getTitle());
+            System.out.println("Track added: " + track.getTitle());
         } else {
-            System.out.println("Track này đã có trong CD!");
+            System.out.println("Track already exists in CD!");
         }
     }
-    
- // Xóa bài hát
+
     public void removeTrack(Track track) {
         if (tracks.contains(track)) {
             tracks.remove(track);
-            System.out.println("Đã xóa track: " + track.getTitle());
+            System.out.println("Track removed: " + track.getTitle());
         } else {
-            System.out.println("Không tìm thấy track này trong CD!");
+            System.out.println("Track not found in CD!");
         }
     }
-    public int getLength() {
-        int totalLength = 0;
-        // Duyệt qua từng bài hát trong danh sách
-        for (Track track : tracks) {
-            totalLength += track.getLength(); // Lấy thời lượng từng bài cộng dồn vào
-        }
-        return totalLength;
-    }
-    
-    public void play() {
-        System.out.println("Playing CD: " + this.getTitle());
-        System.out.println("CD length: " + this.getLength());
-        
-        // Vòng lặp: Lấy từng track trong danh sách tracks ra và bảo nó tự play()
-        for (Track track : tracks) {
-            track.play(); 
-        }
-    }
+
     @Override
-	public String toString() {
-	    return "CD - " +this.getId() +" - " + this.getTitle() + " - " + this.getCategory() + " - " + 
-	           this.getDirector() + " - " + this.getLength() + " - " +this.getArtist() + ": " + this.getCost() + " $";
-	}
+    public void play() throws PlayerException {
+        if (this.getLength() > 0) {
+            for (Track track : tracks) {
+                track.play();   // PlayerException propagates up
+            }
+        } else {
+            throw new PlayerException("ERROR: CD length is non-positive!");
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "CD - " + this.getId() + " - " + this.getTitle()
+                + " - " + this.getCategory()
+                + " - " + this.getDirector()
+                + " - " + this.getLength()
+                + " - " + this.getArtist()
+                + ": " + this.getCost() + " $";
+    }
 }
